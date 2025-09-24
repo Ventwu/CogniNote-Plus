@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清除存储数据</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            max-width: 600px; 
+            margin: 0 auto;
+        }
+        .btn { 
+            padding: 10px 20px; 
+            margin: 10px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .log { 
+            margin: 10px 0; 
+            padding: 10px; 
+            border-radius: 5px; 
+            background: #f8f9fa; 
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <h1>CogniNote 存储管理</h1>
+    <p>如果应用初始化失败，可能是由于存储数据损坏。您可以尝试以下操作：</p>
+    
+    <div>
+        <button class="btn btn-primary" onclick="showStorageInfo()">查看存储信息</button>
+        <button class="btn btn-danger" onclick="clearStorage()">清除所有数据</button>
+        <button class="btn btn-success" onclick="goToApp()">返回应用</button>
+    </div>
+    
+    <div id="output"></div>
+    
+    <script>
+        function log(message) {
+            const output = document.getElementById('output');
+            const logDiv = document.createElement('div');
+            logDiv.className = 'log';
+            logDiv.innerHTML = message;
+            output.appendChild(logDiv);
+        }
+
+        function showStorageInfo() {
+            document.getElementById('output').innerHTML = '';
+            log('<strong>LocalStorage 内容:</strong>');
+            
+            if (localStorage.length === 0) {
+                log('LocalStorage 为空');
+                return;
+            }
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                const size = new Blob([value]).size;
+                log(`<strong>${key}:</strong> ${size} bytes<br><small>${value.substring(0, 100)}${value.length > 100 ? '...' : ''}</small>`);
+            }
+            
+            log(`<strong>总计:</strong> ${localStorage.length} 个项目`);
+        }
+
+        function clearStorage() {
+            if (confirm('确定要清除所有存储数据吗？这将删除所有笔记和项目！')) {
+                const count = localStorage.length;
+                localStorage.clear();
+                document.getElementById('output').innerHTML = '';
+                log(`✅ 已清除 ${count} 个存储项目`);
+                log('现在可以返回应用重新开始');
+            }
+        }
+
+        function goToApp() {
+            window.location.href = '/';
+        }
+
+        // 页面加载时显示存储信息
+        window.onload = showStorageInfo;
+    </script>
+</body>
+</html>
